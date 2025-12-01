@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SupportGenius - AI Customer Support</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+        }
+
+        .sidebar {
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 30px;
+        }
+
+        .feature {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        .feature h3 {
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .feature p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .stats {
+            margin-top: 30px;
+        }
+
+        .stat {
+            margin-bottom: 15px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 80vh;
+            max-height: 700px;
+        }
+
+        .chat-header {
+            padding: 20px 30px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background: #10b981;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .lang-selector {
+            padding: 8px 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            background: white;
+            color: #1f2937;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+            background: #f9fafb;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .avatar.bot {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .avatar.user {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 12px 18px;
+            border-radius: 18px;
+            line-height: 1.5;
+        }
+
+        .message.bot .message-content {
+            background: white;
+            color: #1f2937;
+            border: 1px solid #e5e7eb;
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .typing {
+            display: flex;
+            gap: 5px;
+            padding: 12px 18px;
+        }
+
+        .typing span {
+            width: 8px;
+            height: 8px;
+            background: #9ca3af;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing span:nth-child(2) { animation-delay: 0.2s; }
+        .typing span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+
+        .chat-input {
+            padding: 20px 30px;
+            border-top: 1px solid #e0e0e0;
+            background: white;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid #e5e7eb;
+            border-radius: 25px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+            color: #1f2937;
+        }
+
+        input:focus {
+            border-color: #667eea;
+        }
+
+        button {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: scale(1);
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .quick-btn {
+            padding: 8px 15px;
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #1f2937;
+        }
+
+        .quick-btn:hover {
+            background: #f3f4f6;
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .settings-btn {
+            padding: 8px 15px;
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            color: white;
+            transition: all 0.3s;
+        }
+
+        .settings-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            font-size: 24px;
+            color: #1f2937;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #9ca3af;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+        }
+
+        .close-btn:hover {
+            color: #1f2937;
+            transform: none;
+        }
+
+        .setting-group {
+            margin-bottom: 20px;
+        }
+
+        .setting-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #374151;
+            font-size: 14px;
+        }
+
+        .setting-group input,
+        .setting-group select {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 14px;
+            color: #1f2937;
+        }
+
+        .setting-group select {
+            cursor: pointer;
+            background: white;
+        }
+
+        .setting-group small {
+            display: block;
+            margin-top: 5px;
+            color: #6b7280;
+            font-size: 12px;
+        }
+
+        .save-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .provider-status {
+            padding: 10px;
+            background: #f3f4f6;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-size: 13px;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-indicator.active {
+            background: #10b981;
+        }
+
+        .status-indicator.inactive {
+            background: #ef4444;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                border-radius: 0;
+                height: 100vh;
+                max-width: 100%;
+            }
+            .sidebar {
+                display: none;
+            }
+            .chat-container {
+                height: 100vh;
+                max-height: 100vh;
+            }
+            .chat-header {
+                padding: 15px;
+            }
+            .chat-messages {
+                padding: 15px;
+            }
+            .chat-input {
+                padding: 15px;
+            }
+            .message-content {
+                max-width: 85%;
+                font-size: 15px;
+            }
+            input {
+                font-size: 16px;
+            }
+            .quick-btn {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <div class="logo">🤖 SupportGenius</div>
+            
+            <div class="feature">
+                <h3>🌐 Multi-Language</h3>
+                <p>Support in 50+ languages</p>
+            </div>
+            
+            <div class="feature">
+                <h3>🧠 Context Aware</h3>
+                <p>Remembers conversation history</p>
+            </div>
+            
+            <div class="feature">
+                <h3>⚡ Smart Escalation</h3>
+                <p>Routes complex issues to humans</p>
+            </div>
+            
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-label">Tickets Resolved</div>
+                    <div class="stat-value">1,247</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Satisfaction Rate</div>
+                    <div class="stat-value">96%</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Avg Response Time</div>
+                    <div class="stat-value">2.3s</div>
+                </div>
+            </div>
+            
+            <button class="settings-btn" onclick="openSettings()" style="width: 100%; margin-top: 20px;">⚙️ API Settings</button>
+        </div>
+
+        <div class="chat-container">
+            <div class="chat-header">
+                <div class="status">
+                    <div class="status-dot"></div>
+                    <span>AI Assistant Online</span>
+                </div>
+                <select class="lang-selector" id="langSelect">
+                    <option value="en">English</option>
+                    <option value="es">Español</option>
+                    <option value="fr">Français</option>
+                    <option value="de">Deutsch</option>
+                </select>
+            </div>
+
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot">
+                    <div class="avatar bot">SG</div>
+                    <div class="message-content">
+                        Hi! I'm SupportGenius, your AI assistant. I'm here 24/7 to help you. How can I assist you today?
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-input">
+                <div class="quick-actions">
+                    <button class="quick-btn" onclick="sendQuick('Track my order')">📦 Track Order</button>
+                    <button class="quick-btn" onclick="sendQuick('Refund status')">💰 Refund</button>
+                    <button class="quick-btn" onclick="sendQuick('Technical issue')">🔧 Tech Support</button>
+                </div>
+                <div class="input-wrapper">
+                    <input type="text" id="messageInput" placeholder="Type your message..." onkeypress="handleKeyPress(event)">
+                    <button onclick="sendMessage()" id="sendBtn">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>⚙️ API Configuration</h2>
+                <button class="close-btn" onclick="closeSettings()">×</button>
+            </div>
+
+            <div class="setting-group">
+                <label>AI Provider</label>
+                <select id="aiProvider" onchange="updateProviderFields()">
+                    <option value="mock">Mock (Demo Mode)</option>
+                    <option value="openai">OpenAI (GPT)</option>
+                    <option value="anthropic">Anthropic (Claude)</option>
+                    <option value="google">Google (Gemini)</option>
+                    <option value="custom">Custom API</option>
+                </select>
+            </div>
+
+            <div class="setting-group">
+                <label>API Key</label>
+                <input type="password" id="apiKey" placeholder="sk-...">
+                <small>Your API key is stored locally and never sent to our servers</small>
+            </div>
+
+            <div class="setting-group" id="modelField">
+                <label>Model</label>
+                <input type="text" id="modelName" placeholder="gpt-4, claude-3-opus, gemini-pro">
+            </div>
+
+            <div class="setting-group" id="endpointField" style="display: none;">
+                <label>API Endpoint</label>
+                <input type="text" id="apiEndpoint" placeholder="https://api.example.com/v1/chat">
+                <small>Full URL to your API endpoint</small>
+            </div>
+
+            <div class="setting-group">
+                <label>Temperature (0-1)</label>
+                <input type="number" id="temperature" value="0.7" min="0" max="1" step="0.1">
+                <small>Higher = more creative, Lower = more focused</small>
+            </div>
+
+            <div class="setting-group">
+                <label>Max Tokens</label>
+                <input type="number" id="maxTokens" value="500" min="50" max="4000" step="50">
+            </div>
+
+            <div class="setting-group">
+                <label>System Prompt</label>
+                <input type="text" id="systemPrompt" value="You are a helpful customer support assistant. Be concise and friendly.">
+            </div>
+
+            <div class="provider-status">
+                <span class="status-indicator" id="statusIndicator"></span>
+                <span id="statusText">Not configured</span>
+            </div>
+
+            <button class="save-btn" onclick="saveSettings()">💾 Save Settings</button>
+        </div>
+    </div>
+
+    <script>
+        // Configuration Storage
+        const CONFIG_KEY = 'supportgenius_config';
+        let config = {
+            provider: 'mock',
+            apiKey: '',
+            model: '',
+            endpoint: '',
+            temperature: 0.7,
+            maxTokens: 500,
+            systemPrompt: 'You are a helpful customer support assistant. Be concise and friendly.'
+        };
+
+        // Load saved config
+        function loadConfig() {
+            const saved = localStorage.getItem(CONFIG_KEY);
+            if (saved) {
+                config = JSON.parse(saved);
+                updateStatusIndicator();
+            }
+        }
+
+        function saveConfig() {
+            localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+        }
+
+        function openSettings() {
+            document.getElementById('settingsModal').classList.add('active');
+            document.getElementById('aiProvider').value = config.provider;
+            document.getElementById('apiKey').value = config.apiKey;
+            document.getElementById('modelName').value = config.model;
+            document.getElementById('apiEndpoint').value = config.endpoint;
+            document.getElementById('temperature').value = config.temperature;
+            document.getElementById('maxTokens').value = config.maxTokens;
+            document.getElementById('systemPrompt').value = config.systemPrompt;
+            updateProviderFields();
+            updateStatusIndicator();
+        }
+
+        function closeSettings() {
+            document.getElementById('settingsModal').classList.remove('active');
+        }
+
+        function updateProviderFields() {
+            const provider = document.getElementById('aiProvider').value;
+            const endpointField = document.getElementById('endpointField');
+            const modelField = document.getElementById('modelField');
+            
+            if (provider === 'custom') {
+                endpointField.style.display = 'block';
+            } else {
+                endpointField.style.display = 'none';
+            }
+            
+            if (provider === 'mock') {
+                modelField.style.display = 'none';
+            } else {
+                modelField.style.display = 'block';
+            }
+        }
+
+        function saveSettings() {
+            config.provider = document.getElementById('aiProvider').value;
+            config.apiKey = document.getElementById('apiKey').value;
+            config.model = document.getElementById('modelName').value;
+            config.endpoint = document.getElementById('apiEndpoint').value;
+            config.temperature = parseFloat(document.getElementById('temperature').value);
+            config.maxTokens = parseInt(document.getElementById('maxTokens').value);
+            config.systemPrompt = document.getElementById('systemPrompt').value;
+            
+            saveConfig();
+            updateStatusIndicator();
+            closeSettings();
+            
+            addMessage('Settings saved! ' + (config.provider === 'mock' ? 'Running in demo mode.' : 'AI provider configured.'), false);
+        }
+
+        function updateStatusIndicator() {
+            const indicator = document.getElementById('statusIndicator');
+            const text = document.getElementById('statusText');
+            
+            if (config.provider === 'mock') {
+                indicator.className = 'status-indicator active';
+                text.textContent = 'Demo Mode Active';
+            } else if (config.apiKey) {
+                indicator.className = 'status-indicator active';
+                text.textContent = `${config.provider} configured`;
+            } else {
+                indicator.className = 'status-indicator inactive';
+                text.textContent = 'API key required';
+            }
+        }
+
+        // API Call Functions
+        async function callOpenAI(message, conversationHistory) {
+            const response = await fetch('https://api.openai.com/v1/chat/completions', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${config.apiKey}`
+                },
+                body: JSON.stringify({
+                    model: config.model || 'gpt-4',
+                    messages: [
+                        { role: 'system', content: config.systemPrompt },
+                        ...conversationHistory,
+                        { role: 'user', content: message }
+                    ],
+                    temperature: config.temperature,
+                    max_tokens: config.maxTokens
+                })
+            });
+            const data = await response.json();
+            return data.choices[0].message.content;
+        }
+
+        async function callAnthropic(message, conversationHistory) {
+            const response = await fetch('https://api.anthropic.com/v1/messages', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'x-api-key': config.apiKey,
+                    'anthropic-version': '2023-06-01'
+                },
+                body: JSON.stringify({
+                    model: config.model || 'claude-3-opus-20240229',
+                    max_tokens: config.maxTokens,
+                    messages: conversationHistory.concat([{ role: 'user', content: message }]),
+                    system: config.systemPrompt
+                })
+            });
+            const data = await response.json();
+            return data.content[0].text;
+        }
+
+        async function callGoogle(message, conversationHistory) {
+            const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${config.model || 'gemini-pro'}:generateContent?key=${config.apiKey}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: message }] }],
+                    generationConfig: {
+                        temperature: config.temperature,
+                        maxOutputTokens: config.maxTokens
+                    }
+                })
+            });
+            const data = await response.json();
+            return data.candidates[0].content.parts[0].text;
+        }
+
+        async function callCustomAPI(message, conversationHistory) {
+            const response = await fetch(config.endpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${config.apiKey}`
+                },
+                body: JSON.stringify({
+                    message,
+                    history: conversationHistory,
+                    config: {
+                        temperature: config.temperature,
+                        maxTokens: config.maxTokens,
+                        systemPrompt: config.systemPrompt
+                    }
+                })
+            });
+            const data = await response.json();
+            return data.response || data.message || data.content;
+        }
+
+        // Conversation History
+        let conversationHistory = [];
+
+        const responses = {
+            'track': 'I can help you track your order! Please provide your order number (e.g., ORD-12345) and I\'ll look it up for you.',
+            'refund': 'I understand you\'re inquiring about a refund. Our refund policy allows returns within 30 days. Could you provide your order number so I can check the status?',
+            'technical': 'I\'m here to help with technical issues. Could you describe the problem you\'re experiencing? Common issues include: login problems, feature not working, or connectivity issues.',
+            'billing': 'For billing questions, I can help! Are you asking about: invoice details, payment methods, or subscription changes?',
+            'account': 'I can assist with account-related questions. What would you like to know about your account? Password reset, profile update, or account closure?',
+            'default': 'Thank you for your message. I\'m analyzing your request and will provide the best assistance possible. Could you provide more details so I can help you better?'
+        };
+
+        function addMessage(content, isUser = false) {
+            const messagesDiv = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'bot'}`;
+            
+            messageDiv.innerHTML = `
+                <div class="avatar ${isUser ? 'user' : 'bot'}">${isUser ? 'U' : 'SG'}</div>
+                <div class="message-content">${content}</div>
+            `;
+            
+            messagesDiv.appendChild(messageDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        function showTyping() {
+            const messagesDiv = document.getElementById('chatMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message bot';
+            typingDiv.id = 'typing';
+            typingDiv.innerHTML = `
+                <div class="avatar bot">SG</div>
+                <div class="typing">
+                    <span></span><span></span><span></span>
+                </div>
+            `;
+            messagesDiv.appendChild(typingDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        function removeTyping() {
+            const typing = document.getElementById('typing');
+            if (typing) typing.remove();
+        }
+
+        function getResponse(message) {
+            const lower = message.toLowerCase();
+            if (lower.includes('track') || lower.includes('order')) return responses.track;
+            if (lower.includes('refund') || lower.includes('return')) return responses.refund;
+            if (lower.includes('technical') || lower.includes('issue') || lower.includes('problem')) return responses.technical;
+            if (lower.includes('billing') || lower.includes('payment') || lower.includes('invoice')) return responses.billing;
+            if (lower.includes('account') || lower.includes('password') || lower.includes('login')) return responses.account;
+            return responses.default;
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            addMessage(message, true);
+            input.value = '';
+            
+            const btn = document.getElementById('sendBtn');
+            btn.disabled = true;
+            
+            showTyping();
+            
+            // Add to conversation history
+            conversationHistory.push({ role: 'user', content: message });
+            
+            // Call appropriate API
+            if (config.provider === 'mock') {
+                setTimeout(() => {
+                    removeTyping();
+                    const response = getResponse(message);
+                    addMessage(response);
+                    conversationHistory.push({ role: 'assistant', content: response });
+                    btn.disabled = false;
+                }, 1500);
+            } else {
+                callAI(message).then(response => {
+                    removeTyping();
+                    addMessage(response);
+                    conversationHistory.push({ role: 'assistant', content: response });
+                    btn.disabled = false;
+                }).catch(error => {
+                    removeTyping();
+                    addMessage('⚠️ Error connecting to AI. Check your API settings. Error: ' + error.message);
+                    btn.disabled = false;
+                });
+            }
+        }
+
+        async function callAI(message) {
+            switch(config.provider) {
+                case 'openai':
+                    return await callOpenAI(message, conversationHistory);
+                case 'anthropic':
+                    return await callAnthropic(message, conversationHistory);
+                case 'google':
+                    return await callGoogle(message, conversationHistory);
+                case 'custom':
+                    return await callCustomAPI(message, conversationHistory);
+                default:
+                    return getResponse(message);
+            }
+        }
+
+        function sendQuick(text) {
+            document.getElementById('messageInput').value = text;
+            sendMessage();
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        // Initialize
+        loadConfig();
+    </script>
+</body>
+</html>
